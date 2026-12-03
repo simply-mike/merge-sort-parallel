@@ -1,152 +1,60 @@
 # Parallel Merge Sort
 
-This project demonstrates various implementations of the merge sort algorithm using C and MPI. It includes:
+## Overview
 
-- **Sequential Merge Sort** – a classic implementation for single-processor execution.
-- **MPI-based Parallel Merge Sort** – a distributed version using OpenMPI to speed up sorting.
-- **Hybrid Merge Sort** – a combination of merge sort and insertion sort (used on small subarrays) for additional performance improvements.
+Three merge sort implementations in C for comparing sequential, distributed, and
+hybrid sorting. The MPI version sorts equal chunks across processes and merges
+them on rank 0. The hybrid version uses insertion sort on subarrays of 32 elements
+or fewer.
 
----
+## Quick start
 
-## Project Structure
+Requires a C compiler, Make, and an MPI implementation such as Open MPI with
+`mpicc` and `mpirun` on `PATH`. The benchmark also requires Python 3.
 
-```
-project/
-├── src/                
-│   ├── merge.h         # Declarations of sorting functions
-│   ├── merge.c         # Implementation of merge sort, insertion sort, and hybrid sort functions
-│   ├── sequential.c    # Sequential merge sort implementation
-│   ├── mpi_sort.c      # Parallel merge sort using MPI
-│   ├── hybrid_sort.c   # Hybrid merge sort implementation (merge sort + insertion sort)
-│   ├── utils.h         # Declarations of utility functions
-│   └── utils.c         # Implementation of array generation
-├── Makefile            # Build script
-├── test.py             # Python script for testing
-└── README.md           # This documentation
-```
-
----
-
-## Requirements
-
-- **OS:** Unix-like
-- **Compiler:** GCC, mpicc
-- **Interpreter:** Python 3
-- **MPI:** OpenMPI
-- **Build Tool:** Make
-
----
-
-## Building the Project
-
-To build all versions of the project, run:
+From the repository root, build all three executables. The `COMMON_HDR=` override
+keeps the headers out of the compiler command, which is required on Apple Clang.
 
 ```bash
-make
+make COMMON_HDR=
 ```
 
-This will compile the source files and produce the following executables:
+To build the two standalone variants without MPI, run
+`make COMMON_HDR= sequential hybrid_sort`.
 
-- `sequential` – for the sequential version of merge sort.
-- `mpi_sort` – for the MPI-based parallel version.
-- `hybrid_sort` – for the hybrid merge sort.
+## Usage
 
-To remove the compiled files and object directories, run:
-
-```bash
-make clean
-```
-
----
-
-## Running the Executables
-
-### Sequential Merge Sort
-
-Run the sequential version using:
-
-```bash
-./sequential [array_size] [mode]
-```
-
-- **array_size**: The number of elements in the array (default: 1,000,000).
-- **mode**:
-  - `0` – Random data (typical case)
-  - `1` – Sorted data (best case)
-  - `2` – Reverse-sorted data (worst case)
-
-**Example:**
+Pass the array size and input mode as positional arguments. The defaults are
+`1000000` and `0`. Mode `0` generates random data, `1` generates sorted data,
+and `2` generates reverse-sorted data. For MPI, use a positive array size divisible
+by the number of processes so each rank can sort an equal chunk.
 
 ```bash
 ./sequential 1000000 0
-```
-
----
-
-### MPI-based Parallel Merge Sort
-
-Run the MPI version with a specified number of processes:
-
-```bash
-mpirun -np [num_processes] ./mpi_sort [array_size] [mode]
-```
-
-**Example:**
-
-```bash
 mpirun -np 4 ./mpi_sort 1000000 0
-```
-
----
-
-### Hybrid Merge Sort
-
-Run the hybrid version using:
-
-```bash
-./hybrid_sort [array_size] [mode]
-```
-
-**Example:**
-
-```bash
 ./hybrid_sort 1000000 0
 ```
 
----
+Each program prints its measured sort time in seconds. Use `make clean` to remove
+the executables.
 
-## Algorithm Details
+## Benchmark
 
-| Algorithm          | Best Case      | Average Case  | Worst Case     |
-|--------------------|----------------|---------------|----------------|
-| Merge Sort         | O(n log n)     | O(n log n)    | O(n log n)     |
-| Insertion Sort     | O(n)           | O(n²)         | O(n²)          |
-| **Hybrid Merge Sort** | O(n log n)  | O(n log n)    | O(n log n)     |
-
-The hybrid algorithm uses insertion sort for subarrays of size 32 or less, reducing overhead in recursive calls and taking advantage of better cache performance on small arrays.
-
----
-
-## Benchmarking and Performance Testing
-
-A benchmarking script has been provided to test each sorting implementation (sequential, MPI-based, and hybrid). The script runs each implementation 100 times with an array of 1,000,000 random numbers, and then computes the average execution time and speedup of the MPI version relative to the sequential version.
-
-### Using the Python Script
-
-Run the script
 ```bash
 python3 test.py
 ```
 
-### Sample Test's Results
+The script runs each variant 100 times on arrays of one million random integers.
+It reports average times and speedups relative to the sequential variant. The MPI
+timer measures wall time including data exchange, while the standalone programs
+measure CPU time.
 
-```
---------------------------------------------
-Average Sequential Merge Sort time: 0.078929 seconds
-Average MPI Merge Sort time:        0.029572 seconds
-Average Hybrid Merge Sort time:     0.053164 seconds
-Speedup (Sequential / MPI):         2.669049
-Speedup (Sequential / Hybrid):      1.484637
---------------------------------------------
-```
-These results indicate that the MPI version achieves a significant speedup over the sequential version.
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| [`src/sequential.c`](src/sequential.c), [`src/mpi_sort.c`](src/mpi_sort.c), [`src/hybrid_sort.c`](src/hybrid_sort.c) | Executable entry points |
+| [`src/merge.c`](src/merge.c) and [`src/utils.c`](src/utils.c) | Sorting routines and input generation |
+| [`Makefile`](Makefile) | Build and cleanup targets |
+| [`test.py`](test.py) | Timing benchmark |
+| [`LICENSE`](LICENSE) | Project license |
