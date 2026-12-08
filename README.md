@@ -1,5 +1,9 @@
 # Parallel Merge Sort
 
+![Language C](https://img.shields.io/badge/Language-C-A8B9CC?style=flat-square&logo=c&logoColor=white)
+![Parallelism MPI](https://img.shields.io/badge/Parallelism-MPI-6850A1?style=flat-square)
+![Build Make](https://img.shields.io/badge/Build-Make-555555?style=flat-square)
+
 ## Overview
 
 Three merge sort implementations in C for comparing sequential, distributed, and
