@@ -7,9 +7,14 @@
 ## Overview
 
 Three merge sort implementations in C for comparing sequential, distributed, and
-hybrid sorting. The MPI version sorts equal chunks across processes and merges
-them on rank 0. The hybrid version uses insertion sort on subarrays of 32 elements
-or fewer.
+hybrid sorting on integer arrays.
+
+## Use cases
+
+Use the executables as a small parallel performance lab. Vary array size, input
+order, and MPI rank count to see where communication and the final merge offset
+the work saved by sorting chunks in parallel. The two standalone programs let
+you compare the effect of switching algorithms for small subarrays.
 
 ## Quick start
 
@@ -42,6 +47,16 @@ mpirun -np 4 ./mpi_sort 1000000 0
 Each program prints its measured sort time in seconds. Use `make clean` to remove
 the executables.
 
+## How it works
+
+- **Sequential.** [Merge sort](src/merge.c) recursively splits an array and
+  merges the sorted halves on one process.
+- **Hybrid.** The same split-and-merge strategy switches to insertion sort
+  when a subarray contains 32 elements or fewer.
+- **MPI.** Rank 0 owns the input and scatters equal chunks with `MPI_Scatter`.
+  Each rank sorts its chunk locally, `MPI_Gather` returns the sorted chunks
+  to rank 0, and rank 0 merges adjacent runs in passes of increasing size.
+
 ## Benchmark
 
 ```bash
@@ -51,7 +66,8 @@ python3 test.py
 The script runs each variant 100 times on arrays of one million random integers.
 It reports average times and speedups relative to the sequential variant. The MPI
 timer measures wall time including data exchange, while the standalone programs
-measure CPU time.
+measure CPU time. Interpret the printed speedups with that timing difference in
+mind.
 
 ## Project structure
 
